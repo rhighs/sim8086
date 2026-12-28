@@ -6,7 +6,7 @@
 #include "processor.h"
 #include "decoder.h"
 
-i32 main(u32 argc, char *argv[]) {
+int main(int argc, char *argv[]) {
     if (argc < 2)  {
         fprintf(stderr, "[NO_ARG_ERR]: no file arg provided\n");
         return EXIT_FAILURE;
@@ -27,7 +27,7 @@ i32 main(u32 argc, char *argv[]) {
     u8 show_clocks = FALSE;
 
     // Parse command line arguments
-    for (u32 i=2; i<argc; i++) {
+    for (int i=2; i<argc; i++) {
         if (!strcmp(argv[i], "--show-runtime-asm")) {
             show_runtime_asm = TRUE;
             continue;
@@ -102,7 +102,9 @@ i32 main(u32 argc, char *argv[]) {
     if (should_dump_mem) {
         printf("Dumping mem to %s\n",
                 strlen(mem_dump_filepath) != 0 ? mem_dump_filepath : "stdout");
-        FILE *file = fopen(mem_dump_filepath, "wb+");
+        FILE *file = strlen(mem_dump_filepath) != 0 ? fopen(mem_dump_filepath, "wb+") : stdout;
+        if (file == NULL)
+            goto mem_bad_path_error;
         processor_mem_dump(&cpu, file);
     }
 
