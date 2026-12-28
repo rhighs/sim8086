@@ -246,7 +246,8 @@ u32 jmp_loc2label(const decoder_context_t *context, char *dst,
 }
 
 static
-void init_jmp(const u32 len) {
+void init_jmp(const u32 size) {
+    const u32 len = size > __D_NO_LABELS ? size : __D_NO_LABELS;
     jmp_locations.buf = (u32 *)malloc(sizeof(u32) * len);
     jmp_locations.cap = len;
     jmp_locations.len = 0;
@@ -254,7 +255,7 @@ void init_jmp(const u32 len) {
         0, sizeof(u32) * len);
     jmp_locations.labels = 
        (char**)malloc(sizeof(char*) * len);
-    for (u32 i=0; i<__D_NO_LABELS; i++) {
+    for (u32 i=0; i<len; i++) {
         jmp_locations.labels[i] =
             (char*)malloc(sizeof(char) * 64);
     }
@@ -1471,7 +1472,7 @@ u32 decoder_init(decoder_context_t *context,
     context->buf = program;
 
     init_jmp(size);
-    context->cursor2pc = (u32*)malloc(size / 2);
+    context->cursor2pc = (u32*)calloc(size, sizeof(u32));
 
     return 1;
 }

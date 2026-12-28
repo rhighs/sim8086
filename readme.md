@@ -1,39 +1,34 @@
-## Intel 8086 emulator
+# sim8086
 
-The 8086 is a 16-bit processor chip designed by Intel in the mid 70'.
-The processor is equiped with eight 16-bit wide data registers AX, BX, CX, DX,
-SI, DI, BP, SP primarily used by arithemetical and operational instructions
-(Other registers such as segment registers  and status registers are also
-present). A stack pointer register (SP) is used in combination of a stack
-segment pointer to keep track of the 64 KB long stack available in the 8086.
+An Intel 8086 emulator in C. It decodes 16 bit machine code, prints it back as assembly, runs it and can estimate the clocks.
 
-The emulator features a built-in decoder that allows disassembling of machine 
-code data into a valid 8086 assembly language. Regarding simulation
-capabilities it is able to replicate execution of **almost** any type of x8086
-program as long as it fits the official instruction set as per
-[8086 reference specs](https://edge.edx.org/c4x/BITSPilani/EEE231/asset/8086_family_Users_Manual_1_.pdf).
+![A 64 by 64 picture with a green frame, drawn by an 8086 program](assets/rectangle.png)
 
-Bear in mind that being a recreational project and WIP, some instructions
-might still be unimplemented and it probably won't change in the short
-period unless strictly needed. This emulator is aimed at covering the most
-important feature set of the 8086 and it won't bother too much on getting a 1:1
-implementation.
+This picture comes from a 68 byte program, `samples/listing_0055_challenge_rectangle`. The program writes the pixels into memory and the emulator dumps the memory to a file. The samples are listings from Casey Muratori's [Performance-Aware Programming](https://www.computerenhance.com/) course.
 
-### Building and running
+## Run
 
-```bash
-$ make build
-$ ./sim8086 <8086_machine_code>
+```sh
+make
+./sim8086 samples/listing_0052_memory_add_loop --show-runtime-asm --show-clocks
 ```
-or 
-```bash
-$ make debug
-$ ./sim8086 <8086_machine_code> 
-```
-if you want to see debugging logs
 
-Using the option `--mem-dump <optional_file_name> (default stdout)` you can dump
-the cpu raw memory content into a file:
+| Option | What it does |
+| --- | --- |
+| `--show-runtime-asm` | prints each instruction as it runs |
+| `--show-clocks` | prints the estimated clocks |
+| `--mem-dump <file>` | writes the whole memory to a file, or to stdout with no file name |
+
+`make debug` builds it with debug logs.
+
+## Make the picture
+
+```sh
+./sim8086 samples/listing_0055_challenge_rectangle --mem-dump dump.data
+tail -c +257 dump.data | head -c 16384 > pixels.data
+ffmpeg -f rawvideo -pixel_format rgba -video_size 64x64 -i pixels.data -vf scale=768:768:flags=neighbor out.png
 ```
-$ ./sim8086 <8086_machine_code> --mem-dump dump.data
-```
+
+## Limits
+
+It was made for fun and to learn. It covers the common instructions and some are still missing. Listings 38 to 41 are exercises for the decoder: they stop with an assert when they reach something that is missing. The reference is the [8086 family user's manual](https://edge.edx.org/c4x/BITSPilani/EEE231/asset/8086_family_Users_Manual_1_.pdf).
